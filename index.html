@@ -585,8 +585,32 @@
   .modal-submit:hover{transform:translateY(-1px);box-shadow:0 2px 5px rgba(10,12,30,.2),0 24px 44px -20px rgba(50,50,140,.8),inset 0 1px 0 rgba(255,255,255,.2)}
   .modal-submit svg{width:16px;height:16px;transition:transform .3s var(--ease)}
   .modal-submit:hover svg{transform:translateX(3px)}
-  .modal-fine{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:12px;font-size:11.8px;color:var(--muted)}
-  .modal-fine svg{width:12px;height:12px}
+  .modal-fine{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:12px;font-size:11.8px;color:var(--muted);line-height:1.5;text-align:center}
+  .modal-fine svg{width:12px;height:12px;flex:none}
+  /* phone-only inquiry extras */
+  .field-hint{margin:8px 0 0;font-size:11.8px;color:var(--muted);letter-spacing:-.005em;line-height:1.5}
+  .field-hint.warn{color:#c2413b}
+  .field input.bad{border-color:rgba(239,68,68,.55);box-shadow:0 0 0 4px rgba(239,68,68,.09)}
+  .check-row{margin-top:16px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(12,18,40,.028);border:1px solid var(--line)}
+  .check-row p{margin:0;font-size:12.6px;color:var(--ink-3);flex:1;letter-spacing:-.005em}
+  .check-row b{color:var(--ink);font-weight:740;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .check-row input{width:62px;flex:none;text-align:center;font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 6px;outline:none;transition:border-color .25s,box-shadow .25s}
+  .check-row input:focus{border-color:rgba(99,102,241,.55);box-shadow:0 0 0 4px rgba(99,102,241,.1)}
+  .check-row input.bad{border-color:rgba(239,68,68,.6);box-shadow:0 0 0 4px rgba(239,68,68,.1)}
+  .consent{margin-top:14px;display:flex;align-items:flex-start;gap:9px;font-size:12.4px;color:var(--ink-3);line-height:1.55;letter-spacing:-.005em;cursor:pointer}
+  .consent input{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:none;margin:1px 0 0;border-radius:6px;border:1.5px solid rgba(12,18,40,.22);background:#fff;position:relative;cursor:pointer;transition:background-color .2s,border-color .2s}
+  .consent input:checked{background:linear-gradient(135deg,#2b2a63,#1c3a63);border-color:transparent}
+  .consent input:checked::after{content:"";position:absolute;left:5.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(43deg)}
+  .consent input:focus-visible{box-shadow:0 0 0 4px rgba(99,102,241,.14)}
+  .modal-submit:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:0 1px 2px rgba(10,12,30,.14)}
+  .modal-submit:disabled:hover{transform:none}
+  .modal-submit.loading{opacity:.78;cursor:progress}
+  .modal-submit .spin{display:none;width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+  .modal-submit.loading .spin{display:block}
+  .modal-submit.loading svg{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .form-msg{margin:10px 0 0;font-size:12.5px;line-height:1.5;text-align:center;letter-spacing:-.005em;color:#c2413b;display:none}
+  .form-msg.show{display:block}
 
   /* success state */
   .modal .sent{display:none;text-align:center;padding:14px 4px 6px}
@@ -853,7 +877,7 @@
 
         <span class="cta-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
-          남겨주신 내용은 문의 확인에만 사용됩니다
+          전화번호만 남기면 Contact AI가 직접 전화드립니다
         </span>
       </div>
     </div>
@@ -883,29 +907,35 @@
     </button>
 
     <div class="modal-form">
-      <h3 id="inqTitle">무엇을 맡기고 싶으신가요?</h3>
-      <p class="modal-sub" id="inqSub">한 줄이면 충분합니다. 확인하고 편한 방법으로 연락드릴게요.</p>
+      <h3 id="inqTitle">전화번호만 남겨 주세요</h3>
+      <p class="modal-sub" id="inqSub"><b>Contact AI가 직접 전화드려요.</b> 무엇이 필요한지 묻고, 상담과 예약까지 그 자리에서 도와드립니다.</p>
 
       <form id="inqForm" novalidate>
         <div class="field">
-          <label for="fName">이름 또는 회사 <span>(선택)</span></label>
-          <input id="fName" name="name" type="text" autocomplete="organization" placeholder="예: 홍길동 / ○○스튜디오" />
+          <label for="fPhone">전화번호 <span>(필수)</span></label>
+          <input id="fPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" aria-describedby="phoneHint" />
+          <p class="field-hint" id="phoneHint">010으로 시작하는 휴대폰 번호만 받습니다.</p>
         </div>
-        <div class="field">
-          <label for="fWhere">연락 받을 곳 <span>(선택)</span></label>
-          <input id="fWhere" name="where" type="text" autocomplete="off" placeholder="카카오톡 ID · 전화번호 · 이메일 중 편한 것" />
+
+        <div class="check-row">
+          <p>사람인지 확인 &nbsp;<b id="mathQ">3 + 4 = ?</b></p>
+          <input id="fCheck" type="text" inputmode="numeric" autocomplete="off" aria-label="사람 확인 정답" placeholder="정답" maxlength="3" />
         </div>
-        <div class="field">
-          <label for="fWhat">하고 싶은 일</label>
-          <textarea id="fWhat" name="what" required placeholder="예: 매일 쌓이는 문의 메일 정리와 답장 초안을 맡기고 싶어요."></textarea>
-        </div>
-        <button class="modal-submit" type="submit">
-          문의 보내기
+
+        <label class="consent" for="fConsent">
+          <input id="fConsent" type="checkbox" />
+          <span>제 전화번호가 맞고, Contact AI의 확인 전화를 받는 데 동의합니다.</span>
+        </label>
+
+        <button class="modal-submit" id="inqSubmit" type="submit" disabled>
+          <span class="spin" aria-hidden="true"></span>
+          <span class="label">전화 요청 남기기</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
         </button>
+        <p class="form-msg" id="inqMsg" role="alert"></p>
         <p class="modal-fine">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
-          남겨주신 내용은 문의 확인에만 사용됩니다
+          같은 번호로는 하루 3번까지 요청할 수 있어요
         </p>
       </form>
     </div>
@@ -914,8 +944,8 @@
       <div class="sent-ring">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
       </div>
-      <h3>문의가 접수되었습니다</h3>
-      <p>보내주신 내용을 확인하고 연락드릴게요. 급한 일이 있다면 같은 창에서 다시 남겨주세요.</p>
+      <h3>전화 요청 접수!</h3>
+      <p><b id="sentPhone">010-0000-0000</b> 으로 곧 Contact AI가 전화드려요.<br>전화를 받으시면 방금 요청하신 게 맞는지 먼저 확인한 뒤 상담을 진행합니다.</p>
       <button class="btn btn-ghost" type="button" data-close>닫기</button>
     </div>
   </div>
@@ -926,7 +956,7 @@
   <span class="tick" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
   </span>
-  문의가 접수되었습니다. 확인하고 연락드릴게요.
+  전화 요청 접수! 곧 전화드릴게요.
 </div>
 
 <script>
@@ -1489,9 +1519,118 @@
   (function modal() {
     var modalEl = $("#inquiry");
     var form = $("#inqForm");
+    var phoneEl = $("#fPhone");
+    var checkEl = $("#fCheck");
+    var consentEl = $("#fConsent");
+    var submitEl = $("#inqSubmit");
+    var msgEl = $("#inqMsg");
+    var hintEl = $("#phoneHint");
+    var mathEl = $("#mathQ");
     var lastFocus = null;
     var toast = $("#toast");
     var toastTimer = 0;
+
+    /* Where a phone request is delivered (static form endpoint). */
+    var ENDPOINT = "https://formsubmit.co/ajax/kkm301330@gmail.com";
+    /* Per-browser cap: same number can be requested at most 3 times. */
+    var STORE_KEY = "contact_inquiry_counts_v1";
+    var MAX_PER_NUMBER = 3;
+    var HINT_DEFAULT = "010으로 시작하는 휴대폰 번호만 받습니다.";
+    var answer = 0;
+    var sending = false;
+
+    function newChallenge() {
+      var a = 2 + Math.floor(Math.random() * 8);
+      var b = 2 + Math.floor(Math.random() * 8);
+      answer = a + b;
+      if (mathEl) mathEl.textContent = a + " + " + b + " = ?";
+      if (checkEl) { checkEl.value = ""; checkEl.classList.remove("bad"); }
+    }
+
+    function digits(v) { return (v || "").replace(/[^0-9]/g, ""); }
+
+    function prettify(d) {
+      if (d.length <= 3) return d;
+      if (d.length <= 7) return d.slice(0, 3) + "-" + d.slice(3);
+      if (d.length <= 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+      return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7, 11);
+    }
+
+    function isMobile(d) { return /^01[016789][0-9]{7,8}$/.test(d); }
+
+    function normalize(v) {
+      var d = digits(v);
+      if (!isMobile(d)) return "";
+      return d.length === 11 ? d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7)
+                             : d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    }
+
+    function readCounts() {
+      try {
+        var raw = window.localStorage.getItem(STORE_KEY);
+        var parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) { return {}; }
+    }
+
+    function writeCounts(counts) {
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(counts)); } catch (err) {}
+    }
+
+    function setHint(text, warn) {
+      if (!hintEl) return;
+      hintEl.textContent = text || HINT_DEFAULT;
+      hintEl.classList.toggle("warn", !!warn);
+    }
+
+    function setMsg(text) {
+      if (!msgEl) return;
+      msgEl.textContent = text || "";
+      msgEl.classList.toggle("show", !!text);
+    }
+
+    function refresh() {
+      if (!phoneEl || !submitEl) return;
+      var d = digits(phoneEl.value);
+      var phoneOk = isMobile(d);
+      var overLimit = phoneOk && (readCounts()[d] || 0) >= MAX_PER_NUMBER;
+
+      if (overLimit) setHint("이 번호로는 최대 " + MAX_PER_NUMBER + "번까지만 신청할 수 있습니다.", true);
+      else if (d.length > 0 && !phoneOk) setHint("010으로 시작하는 번호를 다시 확인해 주세요.", true);
+      else setHint(HINT_DEFAULT, false);
+
+      phoneEl.classList.toggle("bad", d.length > 0 && !phoneOk);
+
+      var checkOk = !!checkEl && digits(checkEl.value) !== "" && digits(checkEl.value) === String(answer);
+      var consentOk = !!consentEl && consentEl.checked;
+      submitEl.disabled = sending || !phoneOk || overLimit || !checkOk || !consentOk;
+    }
+
+    if (phoneEl) {
+      phoneEl.addEventListener("input", function () {
+        var caretAtEnd = phoneEl.selectionStart === phoneEl.value.length;
+        var d = digits(phoneEl.value).slice(0, 11);
+        var next = prettify(d);
+        if (next !== phoneEl.value) {
+          phoneEl.value = next;
+          if (caretAtEnd && phoneEl.setSelectionRange) {
+            try { phoneEl.setSelectionRange(next.length, next.length); } catch (err) {}
+          }
+        }
+        setMsg("");
+        refresh();
+      });
+      phoneEl.addEventListener("blur", refresh);
+    }
+    if (checkEl) {
+      checkEl.addEventListener("input", function () {
+        checkEl.value = digits(checkEl.value).slice(0, 3);
+        if (digits(checkEl.value) === String(answer)) checkEl.classList.remove("bad");
+        setMsg("");
+        refresh();
+      });
+    }
+    if (consentEl) consentEl.addEventListener("change", function () { setMsg(""); refresh(); });
 
     function open() {
       lastFocus = document.activeElement;
@@ -1499,10 +1638,11 @@
       modalEl.classList.remove("is-sent");
       modalEl.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      setMsg("");
+      newChallenge();
+      refresh();
       window.setTimeout(function () {
-        var first = $("#fName");
-        if (first && !prefersReduced()) first.focus({ preventScroll: true });
-        else if (first) first.focus({ preventScroll: true });
+        if (phoneEl) phoneEl.focus({ preventScroll: true });
       }, 260);
     }
     function close() {
@@ -1541,28 +1681,99 @@
       }
     });
 
+    function stopLoading() {
+      sending = false;
+      if (!submitEl) return;
+      submitEl.classList.remove("loading");
+      var label = $(".label", submitEl);
+      if (label) label.textContent = "전화 요청 남기기";
+      refresh();
+    }
+
     if (form) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        var what = $("#fWhat");
-        if (what && !what.value.trim()) {
-          what.focus();
-          what.style.borderColor = "rgba(239,68,68,.6)";
-          what.style.boxShadow = "0 0 0 4px rgba(239,68,68,.1)";
-          window.setTimeout(function () {
-            what.style.borderColor = "";
-            what.style.boxShadow = "";
-          }, 1600);
+        if (sending) return;
+
+        var phone = normalize(phoneEl.value);
+        if (!phone) {
+          setMsg("전화번호를 다시 확인해 주세요. (예: 010-1234-5678)");
+          if (phoneEl) { phoneEl.focus(); phoneEl.classList.add("bad"); }
           return;
         }
-        modalEl.classList.add("is-sent");
-        var sentBox = $(".sent", modalEl);
-        if (sentBox) {
-          var h = $("h3", sentBox);
-          if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+        if (!checkEl || digits(checkEl.value) !== String(answer)) {
+          setMsg("사람 확인 정답이 맞지 않아요. 새 문제를 풀어 주세요.");
+          if (checkEl) checkEl.classList.add("bad");
+          var a = 2 + Math.floor(Math.random() * 8), b = 2 + Math.floor(Math.random() * 8);
+          answer = a + b;
+          if (mathEl) mathEl.textContent = a + " + " + b + " = ?";
+          if (checkEl) { checkEl.value = ""; checkEl.focus(); }
+          refresh();
+          return;
         }
-        showToast();
-        form.reset();
+        if (!consentEl || !consentEl.checked) {
+          setMsg("확인 전화 수신 동의에 체크해 주세요.");
+          return;
+        }
+
+        var key = digits(phone);
+        var counts = readCounts();
+        if ((counts[key] || 0) >= MAX_PER_NUMBER) {
+          setMsg("이 번호로는 최대 " + MAX_PER_NUMBER + "번까지만 신청할 수 있습니다.");
+          refresh();
+          return;
+        }
+
+        sending = true;
+        setMsg("");
+        if (submitEl) {
+          submitEl.disabled = true;
+          submitEl.classList.add("loading");
+          var lab = $(".label", submitEl);
+          if (lab) lab.textContent = "보내는 중…";
+        }
+
+        var body = new FormData();
+        body.append("phone", phone);
+        body.append("phone_e164", "+82" + key.slice(1));
+        body.append("consent", "확인 전화 수신 동의함");
+        body.append("check", "챌린지 통과");
+        body.append("submitted_at", new Date().toISOString());
+        body.append("page", window.location.href);
+        body.append("_subject", "[ContactAI-Inquiry] 전화 상담 요청 — " + phone);
+        body.append("_template", "table");
+        body.append("_captcha", "false");
+
+        fetch(ENDPOINT, { method: "POST", headers: { "Accept": "application/json" }, body: body })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (json) {
+              return { ok: res.ok, json: json };
+            });
+          })
+          .then(function (r) {
+            var success = r.json && (r.json.success === true || r.json.success === "true");
+            if (!r.ok || !success) throw new Error("submit rejected");
+
+            counts[key] = (counts[key] || 0) + 1;
+            writeCounts(counts);
+
+            var sentPhone = $("#sentPhone");
+            if (sentPhone) sentPhone.textContent = phone;
+            modalEl.classList.add("is-sent");
+            var sentBox = $(".sent", modalEl);
+            if (sentBox) {
+              var h = $("h3", sentBox);
+              if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+            }
+            showToast();
+            form.reset();
+            if (consentEl) consentEl.checked = false;
+            newChallenge();
+          })
+          .catch(function () {
+            setMsg("전송이 잠깐 실패했어요. 잠시 뒤 다시 눌러 주세요.");
+          })
+          .then(stopLoading);
       });
     }
   })();
