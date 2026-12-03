@@ -1530,8 +1530,9 @@
     var toast = $("#toast");
     var toastTimer = 0;
 
-    /* Where a phone request is delivered (static form endpoint). */
-    var ENDPOINT = "https://formsubmit.co/ajax/kkm301330@gmail.com";
+    /* Where a phone request is delivered: a private Google Form (response only) */
+    var ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfKR-EbFbX0Clwwd6nx7JBH7aVd_gTF8kSqZyd5vgTbvDszJQ/formResponse";
+    var ENTRY_PHONE = "entry.1151277729";
     /* Per-browser cap: same number can be requested at most 3 times. */
     var STORE_KEY = "contact_inquiry_counts_v1";
     var MAX_PER_NUMBER = 3;
@@ -1733,26 +1734,24 @@
           if (lab) lab.textContent = "보내는 중…";
         }
 
-        var body = new FormData();
-        body.append("phone", phone);
-        body.append("phone_e164", "+82" + key.slice(1));
-        body.append("consent", "확인 전화 수신 동의함");
-        body.append("check", "챌린지 통과");
-        body.append("submitted_at", new Date().toISOString());
-        body.append("page", window.location.href);
-        body.append("_subject", "[ContactAI-Inquiry] 전화 상담 요청 — " + phone);
-        body.append("_template", "table");
-        body.append("_captcha", "false");
+        var params = new URLSearchParams();
+        params.append(ENTRY_PHONE, phone);
+        params.append("fvv", "1");
+        params.append("pageHistory", "0");
 
-        fetch(ENDPOINT, { method: "POST", headers: { "Accept": "application/json" }, body: body })
-          .then(function (res) {
-            return res.json().catch(function () { return {}; }).then(function (json) {
-              return { ok: res.ok, json: json };
-            });
-          })
-          .then(function (r) {
-            var success = r.json && (r.json.success === true || r.json.success === "true");
-            if (!r.ok || !success) throw new Error("submit rejected");
+        var controller = ("AbortController" in window) ? new AbortController() : null;
+        var timer = window.setTimeout(function () {
+          if (controller) controller.abort();
+        }, 12000);
+
+        fetch(ENDPOINT, {
+          method: "POST",
+          mode: "no-cors",
+          body: params.toString(),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function () {
+            window.clearTimeout(timer);
 
             counts[key] = (counts[key] || 0) + 1;
             writeCounts(counts);
@@ -1771,6 +1770,7 @@
             newChallenge();
           })
           .catch(function () {
+            window.clearTimeout(timer);
             setMsg("전송이 잠깐 실패했어요. 잠시 뒤 다시 눌러 주세요.");
           })
           .then(stopLoading);
