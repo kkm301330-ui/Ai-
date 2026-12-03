@@ -1747,7 +1747,7 @@
         fetch(ENDPOINT, {
           method: "POST",
           mode: "no-cors",
-          body: params.toString(),
+          body: params,
           signal: controller ? controller.signal : undefined
         })
           .then(function () {
